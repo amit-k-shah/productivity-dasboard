@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Productivity Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("pd-theme");
+        if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-layer" id="bgLayer"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/icons/logo.svg" alt="" class="brand-logo">
+      <div>
+        <h1>Productivity Dashboard</h1>
+        <p class="greeting" id="greeting">Hello</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="datetime">
+        <div class="time" id="clockTime">--:--:--</div>
+        <div class="date" id="clockDate">Loading date…</div>
+      </div>
+      <div class="clock-format">
+        <button class="chip" id="formatToggle" type="button" aria-label="Toggle 12/24 hour format">24h</button>
+      </div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme" aria-pressed="false">
+        <span class="theme-track"><span class="theme-thumb"></span></span>
+        <span class="theme-label" id="themeLabel">Light</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="dashboard" id="dashboard">
+      <aside class="widget weather-card" id="weatherCard">
+        <div class="widget-head">
+          <h2>Weather</h2>
+          <button class="icon-btn" id="weatherRefresh" type="button" aria-label="Refresh weather">⟳</button>
+        </div>
+        <div class="weather-body" id="weatherBody">
+          <div class="loader"></div>
+          <p class="muted">Fetching weather…</p>
+        </div>
+        <form class="weather-search" id="weatherSearch">
+          <input type="text" id="cityInput" placeholder="Search city…" autocomplete="off">
+          <button type="submit" class="btn small">Go</button>
+        </form>
+      </aside>
+
+      <div class="cards" id="cards">
+        <button class="card" data-target="todo" type="button">
+          <img src="assets/icons/todo.svg" alt="">
+          <h3>Todo List</h3>
+          <p class="card-meta" id="metaTodo">0 tasks</p>
+        </button>
+        <button class="card" data-target="planner" type="button">
+          <img src="assets/icons/planner.svg" alt="">
+          <h3>Daily Planner</h3>
+          <p class="card-meta" id="metaPlanner">0 slots planned</p>
+        </button>
+        <button class="card" data-target="motivation" type="button">
+          <img src="assets/icons/quote.svg" alt="">
+          <h3>Motivation</h3>
+          <p class="card-meta">Get inspired</p>
+        </button>
+        <button class="card" data-target="pomodoro" type="button">
+          <img src="assets/icons/timer.svg" alt="">
+          <h3>Pomodoro Timer</h3>
+          <p class="card-meta" id="metaPomodoro">25:00 · Ready</p>
+        </button>
+        <button class="card" data-target="goals" type="button">
+          <img src="assets/icons/goals.svg" alt="">
+          <h3>Daily Goals</h3>
+          <p class="card-meta" id="metaGoals">0 of 0 completed</p>
+        </button>
+      </div>
+    </section>
+
+    <section class="feature" id="feature-todo" hidden>
+      <div class="feature-head">
+        <button class="back-btn" type="button" data-back>← Back</button>
+        <h2>Todo List</h2>
+        <span class="badge" id="todoCount">0 left</span>
+      </div>
+      <form class="add-form" id="todoForm">
+        <input type="text" id="todoInput" placeholder="What needs to be done?" maxlength="200" autocomplete="off">
+        <label class="check-inline"><input type="checkbox" id="todoImportant"> Important</label>
+        <button class="btn" type="submit">Add Task</button>
+      </form>
+      <p class="form-error" id="todoError" hidden>Please enter a task.</p>
+      <div class="filters" id="todoFilters">
+        <button class="chip active" data-filter="all" type="button">All</button>
+        <button class="chip" data-filter="active" type="button">Active</button>
+        <button class="chip" data-filter="important" type="button">Important</button>
+        <button class="chip" data-filter="completed" type="button">Completed</button>
+        <button class="chip danger" id="clearCompleted" type="button">Clear completed</button>
+      </div>
+      <ul class="item-list" id="todoList"></ul>
+      <p class="empty" id="todoEmpty">No tasks yet. Add one above.</p>
+    </section>
+
+    <section class="feature" id="feature-planner" hidden>
+      <div class="feature-head">
+        <button class="back-btn" type="button" data-back>← Back</button>
+        <h2>Daily Planner</h2>
+        <button class="chip danger" id="plannerClearAll" type="button">Clear all</button>
+      </div>
+      <p class="muted planner-date" id="plannerDate"></p>
+      <div class="planner" id="plannerList"></div>
+    </section>
+
+    <section class="feature" id="feature-motivation" hidden>
+      <div class="feature-head">
+        <button class="back-btn" type="button" data-back>← Back</button>
+        <h2>Motivation</h2>
+        <span></span>
+      </div>
+      <div class="quote-card" id="quoteCard">
+        <span class="quote-mark">“</span>
+        <blockquote id="quoteText">Loading a quote…</blockquote>
+        <p class="quote-author" id="quoteAuthor"></p>
+        <p class="quote-status" id="quoteStatus" hidden></p>
+        <div class="quote-actions">
+          <button class="btn" id="newQuote" type="button">New Quote</button>
+          <button class="btn ghost" id="copyQuote" type="button">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="feature" id="feature-pomodoro" hidden>
+      <div class="feature-head">
+        <button class="back-btn" type="button" data-back>← Back</button>
+        <h2>Pomodoro Timer</h2>
+        <span class="badge" id="sessionCount">Sessions: 0</span>
+      </div>
+      <div class="pomodoro">
+        <div class="mode-tabs" id="modeTabs">
+          <button class="chip active" data-mode="work" type="button">Work</button>
+          <button class="chip" data-mode="short" type="button">Short Break</button>
+          <button class="chip" data-mode="long" type="button">Long Break</button>
+        </div>
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="54"></circle>
+            <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="54"></circle>
+          </svg>
+          <div class="ring-center">
+            <div class="session-label" id="sessionLabel">Work Session</div>
+            <div class="timer-display" id="timerDisplay">25:00</div>
+          </div>
+        </div>
+        <div class="timer-controls">
+          <button class="btn" id="timerStart" type="button">Start</button>
+          <button class="btn ghost" id="timerPause" type="button" disabled>Pause</button>
+          <button class="btn ghost" id="timerReset" type="button">Reset</button>
+        </div>
+        <div class="timer-settings">
+          <label>Work <input type="number" id="setWork" min="1" max="120" value="25"> min</label>
+          <label>Short <input type="number" id="setShort" min="1" max="60" value="5"> min</label>
+          <label>Long <input type="number" id="setLong" min="1" max="60" value="15"> min</label>
+          <label class="check-inline"><input type="checkbox" id="autoStart"> Auto-start next</label>
+        </div>
+        <p class="timer-message" id="timerMessage" role="status"></p>
+      </div>
+    </section>
+
+    <section class="feature" id="feature-goals" hidden>
+      <div class="feature-head">
+        <button class="back-btn" type="button" data-back>← Back</button>
+        <h2>Daily Goals</h2>
+        <span class="badge" id="goalsBadge">0 of 0 completed</span>
+      </div>
+      <div class="progress">
+        <div class="progress-bar" id="goalsProgress"></div>
+      </div>
+      <form class="add-form" id="goalForm">
+        <input type="text" id="goalInput" placeholder="Add a goal for today…" maxlength="150" autocomplete="off">
+        <button class="btn" type="submit">Add Goal</button>
+      </form>
+      <p class="form-error" id="goalError" hidden>Please enter a goal.</p>
+      <ul class="item-list" id="goalList"></ul>
+      <p class="empty" id="goalEmpty">No goals set for today.</p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
